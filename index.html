@@ -212,7 +212,13 @@ textarea {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // CREAR MAPA
-const mapa = L.map('mapa').setView([3.8, -76.5], 9);
+const mapa = L.map('mapa', {
+    maxBounds: [
+        [-4.5, -82],
+        [13.5, -66]
+    ],
+    maxBoundsViscosity: 1.0
+}).setView([3.8, -76.5], 9);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap'
 }).addTo(mapa);
