@@ -440,26 +440,33 @@ function mostrarComentarios(punto) {
         const experiencia = document.createElement('div');
 
 if (c.experiencia === 'bien') {
-    experiencia.textContent = '👍 ME FUE BIEN EN ESTE LUGAR';
+    experiencia.textContent = '👍 LE FUE BIEN';
     experiencia.style.color = '#159447';
     experiencia.style.fontWeight = 'bold';
 }
 
 if (c.experiencia === 'mal') {
-    experiencia.textContent = '👎 ME FUE MAL EN ESTE LUGAR';
+    experiencia.textContent = '👎 LE FUE MAL';
     experiencia.style.color = '#d92323';
     experiencia.style.fontWeight = 'bold';
 }
 
-caja.appendChild(experiencia);
 fecha.className = 'fecha-individual';
 fecha.textContent = c.fecha;
-caja.appendChild(nick);
-caja.appendChild(texto);
-caja.appendChild(experiencia);
-caja.appendChild(fecha);
+const lineaNick = document.createElement('div');
 
-lista.appendChild(caja);
+lineaNick.style.display = 'flex';
+lineaNick.style.alignItems = 'center';
+lineaNick.style.flexWrap = 'wrap';
+lineaNick.style.gap = '10px';
+
+lineaNick.appendChild(nick);
+lineaNick.appendChild(experiencia);
+
+caja.appendChild(lineaNick);
+caja.appendChild(texto);
+caja.appendChild(fecha);
+        
     });
     puntoAbierto = punto;
     document.getElementById('ventanaComentario').style.display = 'flex';
