@@ -441,12 +441,14 @@ if (c.experiencia === 'mal') {
 }
 
 caja.appendChild(experiencia);
-        fecha.className = 'fecha-individual';
-        fecha.textContent = c.fecha;
-        caja.appendChild(nick);
-        caja.appendChild(texto);
-        caja.appendChild(fecha);
-        lista.appendChild(caja);
+fecha.className = 'fecha-individual';
+fecha.textContent = c.fecha;
+caja.appendChild(nick);
+caja.appendChild(texto);
+caja.appendChild(experiencia);
+caja.appendChild(fecha);
+
+lista.appendChild(caja);
     });
     puntoAbierto = punto;
     document.getElementById('ventanaComentario').style.display = 'flex';
