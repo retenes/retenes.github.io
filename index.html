@@ -240,6 +240,34 @@ textarea {
     }
 
 }
+    .opciones-experiencia {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.opciones-experiencia button {
+    flex: 1;
+    padding: 12px;
+    background: #eeeeee;
+    color: black;
+    border: 2px solid #cccccc;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#meFueBien.seleccionado {
+    background: #159447;
+    color: white;
+    border-color: #159447;
+}
+
+#meFueMal.seleccionado {
+    background: #d92323;
+    color: white;
+    border-color: #d92323;
+}
 </style>
 </head>
 <body>
@@ -273,6 +301,17 @@ textarea {
 <div id="mapa"></div>
 <div id="formulario">
     <h3>Las personas podran utilizar este punto para comentar en el mismo sitio</h3>
+    <div class="opciones-experiencia">
+
+    <button type="button" id="meFueBien">
+        ME FUE BIEN EN ESTE LUGAR
+    </button>
+
+    <button type="button" id="meFueMal">
+        ME FUE MAL EN ESTE LUGAR
+    </button>
+
+</div>
     <input id="nombre" type="text" maxlength="80"
     placeholder="Escribe tu nick">
     <textarea id="comentario" maxlength="2000"
@@ -329,6 +368,21 @@ function crearIconoAzul(cantidad) {
 }
 // VARIABLES
 let creandoPunto = false;
+    let experienciaSeleccionada = '';
+
+document.getElementById('meFueBien').onclick = function() {
+    experienciaSeleccionada = 'bien';
+
+    this.classList.add('seleccionado');
+    document.getElementById('meFueMal').classList.remove('seleccionado');
+};
+
+document.getElementById('meFueMal').onclick = function() {
+    experienciaSeleccionada = 'mal';
+
+    this.classList.add('seleccionado');
+    document.getElementById('meFueBien').classList.remove('seleccionado');
+};
 let ubicacionElegida = null;
 let puntoProvisional = null;
     let puntoAbierto = null;
@@ -402,6 +456,10 @@ document.getElementById('cancelarFormulario').onclick = function() {
     document.getElementById('comentario').value = '';
     ubicacionElegida = null;
 };
+    experienciaSeleccionada = '';
+
+document.getElementById('meFueBien').classList.remove('seleccionado');
+document.getElementById('meFueMal').classList.remove('seleccionado');
 // PUBLICAR PUNTO
 document.getElementById('publicar').onclick = function() {
     const nombre = document.getElementById('nombre').value.trim();
@@ -439,6 +497,10 @@ document.getElementById('publicar').onclick = function() {
     document.getElementById('comentario').value = '';
     puntoProvisional = null;
     ubicacionElegida = null;
+    experienciaSeleccionada = '';
+
+document.getElementById('meFueBien').classList.remove('seleccionado');
+document.getElementById('meFueMal').classList.remove('seleccionado');
     alert('¡Punto publicado!');
 };
 // AGREGAR NUEVO COMENTARIO
