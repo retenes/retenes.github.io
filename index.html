@@ -426,40 +426,35 @@ document.getElementById('publicar').onclick = function() {
 
     if (!puntoProvisional) return;
 
-    // FECHA Y HORA AUTOMÁTICAS
-
     const ahora = new Date();
 
-    const fecha = ahora.toLocaleDateString('es-CO');
+    const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
+        ahora.toLocaleTimeString('es-CO', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
 
-    const hora = ahora.toLocaleTimeString('es-CO', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-    });
+    // CREAR EL PUNTO CON SU PRIMER COMENTARIO
 
-    // GUARDAR LOS DATOS DEL PUNTO
+    const punto = {
+        marcador: puntoProvisional,
 
-    const nickGuardado = nombre;
-    const comentarioGuardado = comentario;
-    const fechaGuardada = fecha;
-    const horaGuardada = hora;
+        comentarios: [{
+            nombre: nombre,
+            texto: comentario,
+            fecha: fecha
+        }]
+    };
 
-    // ABRIR VENTANA GRANDE AL TOCAR EL PUNTO AZUL
+    // ACTUALIZAR EL NUMERO DEL CIRCULO
+
+    puntoProvisional.setIcon(crearIconoAzul(1));
+
+    // ABRIR VENTANA AL TOCAR EL PUNTO
 
     puntoProvisional.on('click', function() {
-
-        document.getElementById('nickComentario').textContent =
-            nickGuardado;
-
-        document.getElementById('textoComentario').textContent =
-            comentarioGuardado;
-
-        document.getElementById('fechaComentario').textContent =
-            'Publicado: ' + fechaGuardada + ' - ' + horaGuardada;
-
-        document.getElementById('ventanaComentario').style.display = 'flex';
-
+        mostrarComentarios(punto);
     });
 
     // LIMPIAR FORMULARIO
@@ -472,7 +467,56 @@ document.getElementById('publicar').onclick = function() {
     puntoProvisional = null;
     ubicacionElegida = null;
 
-    alert('¡Punto publicado en el borrador!');
+    alert('¡Punto publicado!');
+
+};
+
+
+// AGREGAR NUEVO COMENTARIO
+
+document.getElementById('agregarComentario').onclick = function() {
+
+    if (!puntoAbierto) return;
+
+    const nombre = document.getElementById('nuevoNick').value.trim();
+    const comentario = document.getElementById('nuevoComentario').value.trim();
+
+    if (!nombre || !comentario) {
+        alert('Escribe tu nick y comentario.');
+        return;
+    }
+
+    const ahora = new Date();
+
+    const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
+        ahora.toLocaleTimeString('es-CO', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
+
+    // GUARDAR NUEVO COMENTARIO
+
+    puntoAbierto.comentarios.push({
+        nombre: nombre,
+        texto: comentario,
+        fecha: fecha
+    });
+
+    // ACTUALIZAR NUMERO DEL CIRCULO AZUL
+
+    puntoAbierto.marcador.setIcon(
+        crearIconoAzul(puntoAbierto.comentarios.length)
+    );
+
+    // LIMPIAR CAMPOS
+
+    document.getElementById('nuevoNick').value = '';
+    document.getElementById('nuevoComentario').value = '';
+
+    // MOSTRAR TODOS LOS COMENTARIOS
+
+    mostrarComentarios(puntoAbierto);
 
 };
 
