@@ -4,30 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa del Valle del Cauca</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
 * {
     box-sizing: border-box;
 }
-
 body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #f2f2f2;
 }
-
 header {
     background: white;
     padding: 15px;
     text-align: center;
 }
-
 h2 {
     margin: 5px;
 }
-
 .botones {
     display: flex;
     justify-content: center;
@@ -35,7 +29,6 @@ h2 {
     padding: 12px;
     flex-wrap: wrap;
 }
-
 button {
     border: none;
     border-radius: 7px;
@@ -44,36 +37,30 @@ button {
     font-weight: bold;
     cursor: pointer;
 }
-
 #crear {
     background: #0878ed;
     color: white;
 }
-
 #cancelar {
     background: #777;
     color: white;
     display: none;
 }
-
 #publicar {
     background: #159447;
     color: white;
     width: 100%;
 }
-
 #cancelarFormulario {
     background: #777;
     color: white;
     width: 100%;
     margin-top: 7px;
 }
-
 #mapa {
     width: 100%;
     height: 75vh;
 }
-
 #formulario {
     display: none;
     background: white;
@@ -81,7 +68,6 @@ button {
     margin: 12px;
     border-radius: 8px;
 }
-
 input, textarea {
     width: 100%;
     padding: 12px;
@@ -90,11 +76,9 @@ input, textarea {
     border-radius: 6px;
     font-size: 15px;
 }
-
 textarea {
     height: 100px;
 }
-
 .punto-azul {
     width: 28px;
     height: 28px;
@@ -104,7 +88,6 @@ textarea {
     box-shadow: 0 2px 8px rgba(0,0,0,0.6);
     position: relative;
 }
-
 .numero-punto {
     position: absolute;
     top: 25px;
@@ -115,9 +98,7 @@ textarea {
     font-weight: 900;
     text-shadow: 1px 1px white;
 }
-
 /* VENTANA GRANDE DE COMENTARIOS */
-
 #ventanaComentario {
     display: none;
     position: fixed;
@@ -128,7 +109,6 @@ textarea {
     justify-content: center;
     padding: 12px;
 }
-
 #contenidoComentario {
     background: white;
     width: 100%;
@@ -140,7 +120,6 @@ textarea {
     overflow-y: auto;
     position: relative;
 }
-
 #cerrarComentario {
     background: #0878ed;
     color: white;
@@ -148,13 +127,11 @@ textarea {
     margin-top: 25px;
     font-size: 18px;
 }
-
 #textoComentario {
     font-size: 20px;
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
-
 #nickComentario {
     font-size: 24px;
     color: #0878ed;
@@ -166,17 +143,14 @@ textarea {
     margin: 12px 0;
     overflow-wrap: anywhere;
 }
-
 .comentario-individual strong {
     color: #0878ed;
     font-size: 18px;
 }
-
 .comentario-individual p {
     font-size: 17px;
     line-height: 1.5;
 }
-
 .fecha-individual {
     color: #666;
     font-size: 12px;
@@ -186,7 +160,6 @@ textarea {
     font-size: 15px;
     margin-top: 20px;
 }
-
 @media (max-width: 600px) {
     #contenidoComentario {
         min-height: 90vh;
@@ -196,412 +169,212 @@ textarea {
 }
 </style>
 </head>
-
 <body>
-
 <header>
     <h2>Mapa del Valle del Cauca - Colombia</h2>
     <p>Participa colocando tu punto y comentario.</p>
 </header>
-
 <div class="botones">
     <button id="crear">CREAR PUNTO</button>
     <button id="cancelar">CANCELAR</button>
 </div>
-
 <div id="mapa"></div>
-
 <div id="formulario">
     <h3>Publicar punto</h3>
-
     <input id="nombre" type="text" maxlength="80"
     placeholder="Escribe tu nick">
-
     <textarea id="comentario" maxlength="2000"
     placeholder="Escribe tu comentario"></textarea>
-
     <button id="publicar">PUBLICAR</button>
-
     <button id="cancelarFormulario">
         CANCELAR PUBLICACIÓN
     </button>
 </div>
-
 <!-- VENTANA GRANDE -->
-
 <div id="ventanaComentario">
     <div id="contenidoComentario">
-
         <h2 id="nickComentario"></h2>
-
         <div id="listaComentarios"></div>
-
         <hr>
-
         <h3>Agregar comentario</h3>
-
         <input id="nuevoNick" type="text"
         maxlength="80" placeholder="Escribe tu nick">
-
         <textarea id="nuevoComentario"
         maxlength="2000" placeholder="Escribe tu comentario"></textarea>
-
         <button id="agregarComentario">
             PUBLICAR COMENTARIO
         </button>
-
         <button id="cerrarComentario">
             CERRAR
         </button>
-
     </div>
 </div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
-
 // CREAR MAPA
-
-// CREAR MAPA DE COLOMBIA
-
-const mapa = L.map('mapa').setView([4.5, -73.5], 5);
-
+const mapa = L.map('mapa').setView([3.8, -76.5], 9);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap'
 }).addTo(mapa);
-
-// CARGAR LOS DEPARTAMENTOS DE COLOMBIA
-
-const urlDepartamentos =
-'https://raw.githubusercontent.com/ytolosa/mapas-colombia/main/output/geojson/col_departamentos_real_nacional.geojson';
-
-fetch(urlDepartamentos)
-.then(respuesta => respuesta.json())
-.then(datos => {
-
-    // CREAR EL HUECO CON LA FORMA DE COLOMBIA
-
-    const exterior = [
-        [-85, -180],
-        [-85, 180],
-        [85, 180],
-        [85, -180]
-    ];
-
-    const fronteras = [];
-
-    datos.features.forEach(function(departamento) {
-
-        const geometria = departamento.geometry;
-
-        if (geometria.type === 'Polygon') {
-
-            geometria.coordinates.forEach(function(anillo, indice) {
-                if (indice === 0) {
-                    fronteras.push(
-                        anillo.map(p => [p[1], p[0]])
-                    );
-                }
-            });
-
-        }
-
-        if (geometria.type === 'MultiPolygon') {
-
-            geometria.coordinates.forEach(function(poligono) {
-
-                fronteras.push(
-                    poligono[0].map(p => [p[1], p[0]])
-                );
-
-            });
-
-        }
-
-    });
-
-    // CUBRIR DE BLANCO TODO LO QUE ESTÁ FUERA DE COLOMBIA
-
-    L.polygon(
-        [exterior, ...fronteras],
-        {
-            stroke: false,
-            fillColor: '#ffffff',
-            fillOpacity: 1,
-            fillRule: 'evenodd',
-            interactive: false
-        }
-    ).addTo(mapa);
-
-    // DIBUJAR LAS FRONTERAS DE LOS DEPARTAMENTOS
-
-    const capaDepartamentos = L.geoJSON(datos, {
-        style: {
-            color: '#555555',
-            weight: 1.3,
-            fill: false
-        }
-    }).addTo(mapa);
-
-    // ENCUADRAR COLOMBIA COMPLETA
-
-    mapa.fitBounds(capaDepartamentos.getBounds());
-
-})
-.catch(function(error) {
-    alert('No se pudo cargar el mapa de Colombia.');
-    console.error(error);
-});
-
+mapa.fitBounds([
+    [3.0, -77.7],
+    [5.0, -75.7]
+]);
 // ICONO AZUL
-
 function crearIconoAzul(cantidad) {
-
     return L.divIcon({
         className: '',
         html: '<div class="punto-azul"><span class="numero-punto">' + cantidad + '</span></div>',
         iconSize: [28, 28],
         iconAnchor: [14, 14]
     });
-
 }
-
 // VARIABLES
-
 let creandoPunto = false;
 let ubicacionElegida = null;
 let puntoProvisional = null;
-
     let puntoAbierto = null;
-
 // MOSTRAR TODOS LOS COMENTARIOS
-
 function mostrarComentarios(punto) {
-
     const lista = document.getElementById('listaComentarios');
-
     lista.innerHTML = '';
-
     document.getElementById('nickComentario').textContent =
         'Comentarios (' + punto.comentarios.length + ')';
-
     punto.comentarios.forEach(function(c) {
-
         const caja = document.createElement('div');
         caja.className = 'comentario-individual';
-
         const nick = document.createElement('strong');
         nick.textContent = c.nombre;
-
         const texto = document.createElement('p');
         texto.textContent = c.texto;
-
         const fecha = document.createElement('div');
         fecha.className = 'fecha-individual';
         fecha.textContent = c.fecha;
-
         caja.appendChild(nick);
         caja.appendChild(texto);
         caja.appendChild(fecha);
-
         lista.appendChild(caja);
-
     });
-
     puntoAbierto = punto;
-
     document.getElementById('ventanaComentario').style.display = 'flex';
 }
-
 // ELEMENTOS
-
 const crear = document.getElementById('crear');
 const cancelar = document.getElementById('cancelar');
 const formulario = document.getElementById('formulario');
-
 // ACTIVAR CREACIÓN
-
 crear.onclick = function() {
-
     creandoPunto = true;
-
     crear.style.display = 'none';
     cancelar.style.display = 'inline-block';
-
 };
-
 // CANCELAR CREACIÓN
-
 cancelar.onclick = function() {
-
     creandoPunto = false;
-
     crear.style.display = 'inline-block';
     cancelar.style.display = 'none';
-
 };
-
 // HACER CLIC EN EL MAPA
-
 mapa.on('click', function(e) {
-
     if (!creandoPunto) return;
-
     ubicacionElegida = e.latlng;
-
    puntoProvisional = L.marker(e.latlng, {
     icon: crearIconoAzul(1)
 }).addTo(mapa);
-
     creandoPunto = false;
-
     crear.style.display = 'inline-block';
     cancelar.style.display = 'none';
-
     formulario.style.display = 'block';
-
     formulario.scrollIntoView({
         behavior: 'smooth'
     });
-
 });
-
 // CERRAR VENTANA GRANDE
-
 document.getElementById('cerrarComentario').onclick = function() {
-
     document.getElementById('ventanaComentario').style.display = 'none';
-
 };
-
 // CANCELAR FORMULARIO
-
 document.getElementById('cancelarFormulario').onclick = function() {
-
     if (puntoProvisional) {
         mapa.removeLayer(puntoProvisional);
         puntoProvisional = null;
     }
-
     formulario.style.display = 'none';
-
     document.getElementById('nombre').value = '';
     document.getElementById('comentario').value = '';
-
     ubicacionElegida = null;
-
 };
-
 // PUBLICAR PUNTO
-
 document.getElementById('publicar').onclick = function() {
-
     const nombre = document.getElementById('nombre').value.trim();
     const comentario = document.getElementById('comentario').value.trim();
-
     if (!nombre || !comentario) {
         alert('Escribe tu nick y comentario.');
         return;
     }
-
     if (!puntoProvisional) return;
-
     const ahora = new Date();
-
     const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
         ahora.toLocaleTimeString('es-CO', {
             hour: '2-digit',
             minute: '2-digit',
             hour12: true
         });
-
     // CREAR EL PUNTO CON SU PRIMER COMENTARIO
-
     const punto = {
         marcador: puntoProvisional,
-
         comentarios: [{
             nombre: nombre,
             texto: comentario,
             fecha: fecha
         }]
     };
-
     // ACTUALIZAR EL NUMERO DEL CIRCULO
-
     puntoProvisional.setIcon(crearIconoAzul(1));
-
     // ABRIR VENTANA AL TOCAR EL PUNTO
-
     puntoProvisional.on('click', function() {
         mostrarComentarios(punto);
     });
-
     // LIMPIAR FORMULARIO
-
     formulario.style.display = 'none';
-
     document.getElementById('nombre').value = '';
     document.getElementById('comentario').value = '';
-
     puntoProvisional = null;
     ubicacionElegida = null;
-
     alert('¡Punto publicado!');
-
 };
-
-
 // AGREGAR NUEVO COMENTARIO
-
 document.getElementById('agregarComentario').onclick = function() {
-
     if (!puntoAbierto) return;
-
     const nombre = document.getElementById('nuevoNick').value.trim();
     const comentario = document.getElementById('nuevoComentario').value.trim();
-
     if (!nombre || !comentario) {
         alert('Escribe tu nick y comentario.');
         return;
     }
-
     const ahora = new Date();
-
     const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
         ahora.toLocaleTimeString('es-CO', {
             hour: '2-digit',
             minute: '2-digit',
             hour12: true
         });
-
     // GUARDAR NUEVO COMENTARIO
-
     puntoAbierto.comentarios.push({
         nombre: nombre,
         texto: comentario,
         fecha: fecha
     });
-
     // ACTUALIZAR NUMERO DEL CIRCULO AZUL
-
     puntoAbierto.marcador.setIcon(
         crearIconoAzul(puntoAbierto.comentarios.length)
     );
-
     // LIMPIAR CAMPOS
-
     document.getElementById('nuevoNick').value = '';
     document.getElementById('nuevoComentario').value = '';
-
     // MOSTRAR TODOS LOS COMENTARIOS
-
     mostrarComentarios(puntoAbierto);
-
 };
-
 </script>
-
 </body>
 </html>
