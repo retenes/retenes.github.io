@@ -111,6 +111,7 @@ document.getElementById('estado').textContent =
 // ==================================
 
 const mapa = L.map('mapa').setView([3.8, -76.5], 9);
+    alert(typeof L);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap'
