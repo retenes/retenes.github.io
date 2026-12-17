@@ -26,43 +26,9 @@
             background: white;
         }
 
-        #instruccion {
-            text-align: center;
-            padding: 10px;
-        }
-
-        #estado {
-            text-align: center;
-            padding: 8px;
-            font-size: 14px;
-        }
-
         #mapa {
             width: 100%;
-            height: 75vh;
-        }
-
-        #formulario {
-            display: none;
-            padding: 15px;
-            background: #f1f1f1;
-        }
-
-        #formulario input,
-        #formulario textarea {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 10px;
-            font-size: 16px;
-        }
-
-        #formulario textarea {
-            height: 100px;
-        }
-
-        button {
-            padding: 12px 18px;
-            cursor: pointer;
+            height: 90vh;
         }
 
         .punto-azul {
@@ -73,6 +39,7 @@
             height: 30px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.6);
         }
+
     </style>
 </head>
 
@@ -80,355 +47,78 @@
 
     <h2>Mapa del Valle del Cauca - Colombia</h2>
 
-    <div id="instruccion">
-        Toca cualquier lugar del mapa para colocar un punto y publicar un comentario.
-    </div>
-
-    <div id="estado">Cargando mapa...</div>
-
     <div id="mapa"></div>
-
-    <div id="formulario">
-
-        <h3>Publicar comentario</h3>
-
-        <input
-            type="text"
-            id="nombre"
-            maxlength="80"
-            placeholder="Escribe tu nombre"
-        >
-
-        <textarea
-            id="comentario"
-            maxlength="2000"
-            placeholder="Escribe tu comentario"
-        ></textarea>
-
-        <button id="publicar">Publicar</button>
-
-        <button id="cancelar">Cancelar</button>
-
-    </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
     <script>
 
-    // =================================
-    // 1. MAPA ORIGINAL
-    // =================================
+        // Crear mapa
+        const mapa = L.map('mapa').setView([3.8, -76.5], 9);
 
-    const mapa = L.map('mapa').setView([3.8, -76.5], 9);
+        // Mapa visual
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(mapa);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-    }).addTo(mapa);
+        // Mostrar el Valle del Cauca
+        const limites = L.latLngBounds(
+            [3.0, -77.7],
+            [5.0, -75.7]
+        );
 
-    const limites = L.latLngBounds(
-        [3.0, -77.7],
-        [5.0, -75.7]
-    );
+        mapa.fitBounds(limites);
 
-    mapa.fitBounds(limites);
+        // Icono azul grande
+        const iconoAzul = L.divIcon({
+            className: '',
+            html: '<div class="punto-azul"></div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
 
-    const iconoAzul = L.divIcon({
-        className: '',
-        html: '<div class="punto-azul"></div>',
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
-    });
+        // Variable para guardar un solo punto
+        let puntoAzul = null;
 
+        // Al hacer clic colocar o mover el punto
+        mapa.on('click', function(e) {
 
-    // =================================
-    // 2. CONEXIÓN SUPABASE
-    // =================================
+            if (puntoAzul === null) {
 
-    const SUPABASE_URL = "https://sumpgvqalttewsgswsiu.supabase.co";
+                // Crear el primer punto
+                puntoAzul = L.marker(e.latlng, {
+                    icon: iconoAzul
+                }).addTo(mapa);
 
-    const SUPABASE_KEY = "sb_publishable_Veuhb5vMT8DxK36qfYrlsg_4HjeI8Iw";
+            } else {
 
-    let supabase = null;
+                // Mover el punto existente
+                puntoAzul.setLatLng(e.latlng);
 
-    const estado = document.getElementById('estado');
+            }
 
-    try {
-
-        if (window.supabase && window.supabase.createClient) {
-
-            supabase = window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_KEY
+            // Información del punto
+            puntoAzul.bindPopup(
+                'Punto azul<br>' +
+                'Latitud: ' + e.latlng.lat.toFixed(6) + '<br>' +
+                'Longitud: ' + e.latlng.lng.toFixed(6) +
+                '<br><br><button onclick="eliminarPunto()">Eliminar punto</button>'
             );
-
-        } else {
-
-            estado.textContent = "No se pudo cargar la conexión con Supabase.";
-
-        }
-
-    } catch (error) {
-
-        estado.textContent = "Error de conexión con Supabase.";
-
-        console.error(error);
-
-    }
-
-
-    // =================================
-    // 3. VARIABLES
-    // =================================
-
-    const formulario = document.getElementById('formulario');
-
-    const campoNombre = document.getElementById('nombre');
-
-    const campoComentario = document.getElementById('comentario');
-
-    const marcadoresGuardados = new Map();
-
-    let posicionSeleccionada = null;
-
-    let marcadorTemporal = null;
-
-
-    // =================================
-    // 4. MOSTRAR PUNTOS GUARDADOS
-    // =================================
-
-    function mostrarComentario(datos) {
-
-        if (marcadoresGuardados.has(datos.id)) {
-            return;
-        }
-
-        const marcador = L.marker(
-            [datos.lat, datos.lng],
-            { icon: iconoAzul }
-        ).addTo(mapa);
-
-        const contenido = document.createElement('div');
-
-        const nombre = document.createElement('strong');
-
-        nombre.textContent = datos.nombre;
-
-        const comentario = document.createElement('p');
-
-        comentario.textContent = datos.comentario;
-
-        contenido.appendChild(nombre);
-
-        contenido.appendChild(comentario);
-
-        marcador.bindPopup(contenido);
-
-        marcadoresGuardados.set(datos.id, marcador);
-
-    }
-
-
-    // =================================
-    // 5. CARGAR PUNTOS DE SUPABASE
-    // =================================
-
-    async function cargarPuntos() {
-
-        if (!supabase) {
-            return;
-        }
-
-        const { data, error } = await supabase
-            .from('puntos')
-            .select('id, nombre, comentario, lat, lng')
-            .order('id', { ascending: false });
-
-        if (error) {
-
-            estado.textContent = "Error cargando puntos: " + error.message;
-
-            console.error(error);
-
-            return;
-
-        }
-
-        data.forEach(function(punto) {
-
-            mostrarComentario(punto);
 
         });
 
-        estado.textContent = "Mapa conectado. Puedes publicar comentarios.";
+        // Eliminar punto
+        function eliminarPunto() {
 
-    }
+            if (puntoAzul !== null) {
 
+                mapa.removeLayer(puntoAzul);
 
-    // =================================
-    // 6. AL HACER CLIC EN EL MAPA
-    // =================================
+                puntoAzul = null;
 
-    mapa.on('click', function(e) {
-
-        posicionSeleccionada = e.latlng;
-
-        if (marcadorTemporal) {
-
-            mapa.removeLayer(marcadorTemporal);
+            }
 
         }
-
-        marcadorTemporal = L.marker(e.latlng, {
-            icon: iconoAzul
-        }).addTo(mapa);
-
-        formulario.style.display = 'block';
-
-        campoNombre.value = '';
-
-        campoComentario.value = '';
-
-        campoNombre.focus();
-
-    });
-
-
-    // =================================
-    // 7. CANCELAR
-    // =================================
-
-    document.getElementById('cancelar').addEventListener('click', function() {
-
-        formulario.style.display = 'none';
-
-        if (marcadorTemporal) {
-
-            mapa.removeLayer(marcadorTemporal);
-
-            marcadorTemporal = null;
-
-        }
-
-        posicionSeleccionada = null;
-
-    });
-
-
-    // =================================
-    // 8. PUBLICAR COMENTARIO
-    // =================================
-
-    document.getElementById('publicar').addEventListener('click', async function() {
-
-        if (!supabase) {
-
-            alert("No hay conexión con Supabase.");
-
-            return;
-
-        }
-
-        const nombreEscrito = campoNombre.value.trim();
-
-        const comentarioEscrito = campoComentario.value.trim();
-
-        if (nombreEscrito.length < 1 || comentarioEscrito.length < 1) {
-
-            alert("Escribe tu nombre y tu comentario.");
-
-            return;
-
-        }
-
-        if (!posicionSeleccionada) {
-
-            alert("Selecciona un lugar en el mapa.");
-
-            return;
-
-        }
-
-        const boton = document.getElementById('publicar');
-
-        boton.disabled = true;
-
-        boton.textContent = "Publicando...";
-
-        const { data, error } = await supabase
-            .from('puntos')
-            .insert([{
-                nombre: nombreEscrito,
-                comentario: comentarioEscrito,
-                lat: posicionSeleccionada.lat,
-                lng: posicionSeleccionada.lng
-            }])
-            .select()
-            .single();
-
-        boton.disabled = false;
-
-        boton.textContent = "Publicar";
-
-        if (error) {
-
-            alert("Error al publicar: " + error.message);
-
-            console.error(error);
-
-            return;
-
-        }
-
-        mostrarComentario(data);
-
-        if (marcadorTemporal) {
-
-            mapa.removeLayer(marcadorTemporal);
-
-            marcadorTemporal = null;
-
-        }
-
-        formulario.style.display = 'none';
-
-        posicionSeleccionada = null;
-
-        estado.textContent = "¡Comentario publicado correctamente!";
-
-    });
-
-
-    // =================================
-    // 9. ACTUALIZACIÓN EN TIEMPO REAL
-    // =================================
-
-    if (supabase) {
-
-        cargarPuntos();
-
-        supabase
-            .channel('cambios-puntos')
-            .on(
-                'postgres_changes',
-                {
-                    event: 'INSERT',
-                    schema: 'public',
-                    table: 'puntos'
-                },
-                function(payload) {
-
-                    mostrarComentario(payload.new);
-
-                    estado.textContent = "¡Hay un nuevo comentario!";
-
-                }
-            )
-            .subscribe();
-
-    }
 
     </script>
 
