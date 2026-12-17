@@ -1,10 +1,8 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Mapa del Valle del Cauca</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -92,6 +90,11 @@ h2 {
     color: white;
 }
 
+#publicar:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
 #cancelar {
     background: #ddd;
 }
@@ -142,7 +145,7 @@ h2 {
     <input
         type="text"
         id="nombre"
-        maxlength="100"
+        maxlength="80"
         placeholder="Escribe tu nombre"
     >
 
@@ -162,14 +165,19 @@ h2 {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://hedltgylzyqgwdggdaqh.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_ThIgh3kduDAvtiP-Fd5vcw_iXZIjJr4";
+// CONEXIÓN CON SUPABASE
+
+const SUPABASE_URL = "https://sumpgvqalttewsgswsiu.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_Veuhb5vMT8DxK36qfYrlsg_4HjeI8Iw";
 
 const supabase = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
+// CREAR MAPA
 
 const mapa = L.map("mapa").setView([3.8, -76.5], 9);
 
@@ -189,6 +197,9 @@ const formulario = document.getElementById("formulario");
 const nombreInput = document.getElementById("nombre");
 const comentarioInput = document.getElementById("comentario");
 const estado = document.getElementById("estado");
+const botonPublicar = document.getElementById("publicar");
+
+// CREAR ICONO AZUL
 
 function crearIcono() {
     return L.divIcon({
@@ -199,8 +210,11 @@ function crearIcono() {
     });
 }
 
-function mostrarComentario(datos, lat, lng) {
-    const marcador = L.marker([lat, lng], {
+// MOSTRAR COMENTARIO
+
+function mostrarComentario(datos) {
+
+    const marcador = L.marker([datos.lat, datos.lng], {
         icon: crearIcono()
     }).addTo(mapa);
 
@@ -212,7 +226,7 @@ function mostrarComentario(datos, lat, lng) {
 
     const texto = document.createElement("div");
     texto.className = "popup-texto";
-    texto.textContent = datos.texto || "";
+    texto.textContent = datos.comentario || "";
 
     contenido.appendChild(nombre);
     contenido.appendChild(texto);
@@ -220,44 +234,34 @@ function mostrarComentario(datos, lat, lng) {
     marcador.bindPopup(contenido);
 }
 
+// CARGAR PUNTOS GUARDADOS
+
 async function cargarComentarios() {
+
     estado.textContent = "Cargando comentarios...";
 
     const { data, error } = await supabase
-        .from("menciones")
-        .select("id, nombre, ubicacion, texto, tipo")
+        .from("puntos")
+        .select("id, nombre, comentario, lat, lng, created_at")
         .order("created_at", { ascending: false });
 
     if (error) {
         console.error(error);
-        estado.textContent = "No se pudieron cargar los comentarios.";
+        estado.textContent = "Error al cargar los comentarios.";
         return;
     }
 
-    let cantidad = 0;
-
     data.forEach(item => {
-        if (!item.ubicacion) return;
-
-        const partes = item.ubicacion.split(",");
-
-        if (partes.length !== 2) return;
-
-        const lat = Number(partes[0].trim());
-        const lng = Number(partes[1].trim());
-
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
-
-        mostrarComentario(item, lat, lng);
-        cantidad++;
+        mostrarComentario(item);
     });
 
-    estado.textContent = cantidad + " comentarios cargados.";
+    estado.textContent = data.length + " puntos cargados correctamente.";
 }
 
+// SELECCIONAR LUGAR EN EL MAPA
+
 mapa.on("click", function(evento) {
+
     ubicacionSeleccionada = evento.latlng;
 
     if (marcadorTemporal) {
@@ -265,8 +269,13 @@ mapa.on("click", function(evento) {
     }
 
     marcadorTemporal = L.marker(
-        [ubicacionSeleccionada.lat, ubicacionSeleccionada.lng],
-        { icon: crearIcono() }
+        [
+            ubicacionSeleccionada.lat,
+            ubicacionSeleccionada.lng
+        ],
+        {
+            icon: crearIcono()
+        }
     ).addTo(mapa);
 
     nombreInput.value = "";
@@ -276,7 +285,10 @@ mapa.on("click", function(evento) {
     nombreInput.focus();
 });
 
+// CANCELAR PUBLICACIÓN
+
 document.getElementById("cancelar").addEventListener("click", function() {
+
     formulario.style.display = "none";
 
     if (marcadorTemporal) {
@@ -287,7 +299,10 @@ document.getElementById("cancelar").addEventListener("click", function() {
     ubicacionSeleccionada = null;
 });
 
-document.getElementById("publicar").addEventListener("click", async function() {
+// PUBLICAR COMENTARIO
+
+botonPublicar.addEventListener("click", async function() {
+
     const nombre = nombreInput.value.trim();
     const comentario = comentarioInput.value.trim();
 
@@ -296,7 +311,7 @@ document.getElementById("publicar").addEventListener("click", async function() {
         return;
     }
 
-    if (!nombre) {
+    if (!nombre || nombre.length > 80) {
         alert("Escribe tu nombre.");
         nombreInput.focus();
         return;
@@ -308,40 +323,30 @@ document.getElementById("publicar").addEventListener("click", async function() {
         return;
     }
 
-    const boton = document.getElementById("publicar");
-    boton.disabled = true;
-    boton.textContent = "Publicando...";
-
-    const ubicacion =
-        ubicacionSeleccionada.lat + "," +
-        ubicacionSeleccionada.lng;
+    botonPublicar.disabled = true;
+    botonPublicar.textContent = "Publicando...";
 
     const { data, error } = await supabase
-        .from("menciones")
+        .from("puntos")
         .insert([{
-            nombre_id: null,
             nombre: nombre,
-            tipo: "Mapa",
-            ubicacion: ubicacion,
-            texto: comentario
+            comentario: comentario,
+            lat: ubicacionSeleccionada.lat,
+            lng: ubicacionSeleccionada.lng
         }])
-        .select("id, nombre, ubicacion, texto, tipo")
+        .select("id, nombre, comentario, lat, lng, created_at")
         .single();
 
-    boton.disabled = false;
-    boton.textContent = "Publicar";
+    botonPublicar.disabled = false;
+    botonPublicar.textContent = "Publicar";
 
     if (error) {
         console.error(error);
-        alert("No se pudo publicar. Comprueba tu conexión e inténtalo de nuevo.");
+        alert("No se pudo publicar: " + error.message);
         return;
     }
 
-    mostrarComentario(
-        data,
-        ubicacionSeleccionada.lat,
-        ubicacionSeleccionada.lng
-    );
+    mostrarComentario(data);
 
     formulario.style.display = "none";
 
@@ -355,9 +360,29 @@ document.getElementById("publicar").addEventListener("click", async function() {
     estado.textContent = "¡Comentario publicado correctamente!";
 });
 
+// ACTUALIZAR CUANDO OTRO VISITANTE PUBLIQUE
+
+supabase
+    .channel("cambios-puntos")
+    .on(
+        "postgres_changes",
+        {
+            event: "INSERT",
+            schema: "public",
+            table: "puntos"
+        },
+        function(payload) {
+            mostrarComentario(payload.new);
+            estado.textContent = "¡Hay un nuevo punto publicado!";
+        }
+    )
+    .subscribe();
+
+// INICIAR MAPA
+
 cargarComentarios();
+
 </script>
 
 </body>
 </html>
-```
