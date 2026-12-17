@@ -96,6 +96,12 @@ Toca cualquier lugar del mapa para colocar un punto y publicar un comentario.
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+document.getElementById('estado').textContent =
+    typeof L !== 'undefined'
+    ? 'Leaflet está cargado correctamente.'
+    : 'ERROR: Leaflet no está cargando.';
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
