@@ -9,19 +9,19 @@
 * {
     box-sizing: border-box;
 }
-body
-   .imagen-superior {
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+}
+
+.imagen-superior {
     display: block;
     width: 600px;
     height: 250px;
     object-fit: contain;
     margin: 0 auto;
     max-width: 100%;
-}
-    {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f2f2f2;
 }
     .imagen-superior {
     display: block;
@@ -524,7 +524,6 @@ document.getElementById('cancelarFormulario').onclick = function() {
 document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
 document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
 // PUBLICAR PUNTO
-    let experienciaSeleccionada = '';
 document.getElementById('publicar').onclick = function() {
     const nombre = document.getElementById('nombre').value.trim();
     const comentario = document.getElementById('comentario').value.trim();
