@@ -380,15 +380,17 @@ function crearIconoAzul(cantidad) {
 // VARIABLES
 let creandoPunto = false;
     let experienciaSeleccionada = '';
-    document.getElementById('nuevoMeFueBien').onclick = function() {
-    experienciaSeleccionada = 'bien';
+let experienciaNuevoComentario = '';
+    
+ document.getElementById('nuevoMeFueBien').onclick = function() {
+    experienciaNuevoComentario = 'bien';
 
     this.classList.add('seleccionado');
     document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
 };
 
 document.getElementById('nuevoMeFueMal').onclick = function() {
-    experienciaSeleccionada = 'mal';
+    experienciaNuevoComentario = 'mal';
 
     this.classList.add('seleccionado');
     document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
@@ -495,10 +497,10 @@ document.getElementById('cancelarFormulario').onclick = function() {
     document.getElementById('comentario').value = '';
     ubicacionElegida = null;
 };
-    experienciaSeleccionada = '';
+   experienciaNuevoComentario = '';
 
-document.getElementById('meFueBien').classList.remove('seleccionado');
-document.getElementById('meFueMal').classList.remove('seleccionado');
+document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
+document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
 // PUBLICAR PUNTO
 document.getElementById('publicar').onclick = function() {
     const nombre = document.getElementById('nombre').value.trim();
@@ -564,7 +566,7 @@ document.getElementById('agregarComentario').onclick = function() {
     nombre: nombre,
     texto: comentario,
     fecha: fecha,
-    experiencia: experienciaSeleccionada
+    experiencia: experienciaNuevoComentario
 });
     // ACTUALIZAR NUMERO DEL CIRCULO AZUL
     puntoAbierto.marcador.setIcon(
