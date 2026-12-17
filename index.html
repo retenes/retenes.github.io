@@ -527,10 +527,15 @@ document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
 document.getElementById('publicar').onclick = function() {
     const nombre = document.getElementById('nombre').value.trim();
     const comentario = document.getElementById('comentario').value.trim();
-    if (!nombre || !comentario) {
-        alert('Escribe tu nick y comentario.');
-        return;
-    }
+   if (!nombre || !comentario) {
+    alert('Escribe tu nick y comentario.');
+    return;
+}
+
+if (!experienciaSeleccionada) {
+    alert('Selecciona ME FUE BIEN o ME FUE MAL antes de publicar.');
+    return;
+}
     if (!puntoProvisional) return;
     const ahora = new Date();
     const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
