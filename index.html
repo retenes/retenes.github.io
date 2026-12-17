@@ -195,6 +195,21 @@ textarea {
 <div class="botones">
     <button id="crear">CREAR PUNTO</button>
     <button id="cancelar">CANCELAR</button>
+    <div id="ventanaComentario">
+    <div id="contenidoComentario">
+
+        <h2 id="nickComentario"></h2>
+
+        <p id="textoComentario"></p>
+
+        <div id="fechaComentario"></div>
+
+        <button id="cerrarComentario">
+            CERRAR
+        </button>
+
+    </div>
+</div>
 </div>
 
 <div id="mapa"></div>
@@ -299,6 +314,11 @@ mapa.on('click', function(e) {
     });
 
 });
+    // CERRAR VENTANA DE COMENTARIOS
+
+document.getElementById('cerrarComentario').onclick = function() {
+    document.getElementById('ventanaComentario').style.display = 'none';
+};
 
 // CANCELAR FORMULARIO
 
@@ -364,10 +384,16 @@ document.getElementById('publicar').onclick = function() {
     aviso.appendChild(texto);
     aviso.appendChild(fechaHora);
 
-    // ASOCIAR AVISO AL PUNTO AZUL
+  // ABRIR VENTANA GRANDE DE COMENTARIOS
 
-    puntoProvisional.bindPopup(aviso);
-    puntoProvisional.openPopup();
+document.getElementById('nickComentario').textContent = nombre;
+
+document.getElementById('textoComentario').textContent = comentario;
+
+document.getElementById('fechaComentario').textContent =
+    'Publicado: ' + fecha + ' - ' + hora;
+
+document.getElementById('ventanaComentario').style.display = 'flex';
 
     // LIMPIAR FORMULARIO
 
