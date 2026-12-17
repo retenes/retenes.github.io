@@ -328,6 +328,17 @@ textarea {
         <div id="listaComentarios"></div>
         <hr>
         <h3>Agregar comentario</h3>
+        <div class="opciones-experiencia">
+
+    <button type="button" id="nuevoMeFueBien">
+        ME FUE BIEN EN ESTE LUGAR
+    </button>
+
+    <button type="button" id="nuevoMeFueMal">
+        ME FUE MAL EN ESTE LUGAR
+    </button>
+
+</div>
         <input id="nuevoNick" type="text"
         maxlength="80" placeholder="Escribe tu nick">
         <textarea id="nuevoComentario"
@@ -369,6 +380,19 @@ function crearIconoAzul(cantidad) {
 // VARIABLES
 let creandoPunto = false;
     let experienciaSeleccionada = '';
+    document.getElementById('nuevoMeFueBien').onclick = function() {
+    experienciaSeleccionada = 'bien';
+
+    this.classList.add('seleccionado');
+    document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
+};
+
+document.getElementById('nuevoMeFueMal').onclick = function() {
+    experienciaSeleccionada = 'mal';
+
+    this.classList.add('seleccionado');
+    document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
+};
 
 document.getElementById('meFueBien').onclick = function() {
     experienciaSeleccionada = 'bien';
@@ -400,6 +424,21 @@ function mostrarComentarios(punto) {
         const texto = document.createElement('p');
         texto.textContent = c.texto;
         const fecha = document.createElement('div');
+        const experiencia = document.createElement('div');
+
+if (c.experiencia === 'bien') {
+    experiencia.textContent = '👍 ME FUE BIEN EN ESTE LUGAR';
+    experiencia.style.color = '#159447';
+    experiencia.style.fontWeight = 'bold';
+}
+
+if (c.experiencia === 'mal') {
+    experiencia.textContent = '👎 ME FUE MAL EN ESTE LUGAR';
+    experiencia.style.color = '#d92323';
+    experiencia.style.fontWeight = 'bold';
+}
+
+caja.appendChild(experiencia);
         fecha.className = 'fecha-individual';
         fecha.textContent = c.fecha;
         caja.appendChild(nick);
@@ -480,10 +519,11 @@ document.getElementById('publicar').onclick = function() {
     const punto = {
         marcador: puntoProvisional,
         comentarios: [{
-            nombre: nombre,
-            texto: comentario,
-            fecha: fecha
-        }]
+    nombre: nombre,
+    texto: comentario,
+    fecha: fecha,
+    experiencia: experienciaSeleccionada
+}]
     };
     // ACTUALIZAR EL NUMERO DEL CIRCULO
     puntoProvisional.setIcon(crearIconoAzul(1));
@@ -521,10 +561,11 @@ document.getElementById('agregarComentario').onclick = function() {
         });
     // GUARDAR NUEVO COMENTARIO
     puntoAbierto.comentarios.push({
-        nombre: nombre,
-        texto: comentario,
-        fecha: fecha
-    });
+    nombre: nombre,
+    texto: comentario,
+    fecha: fecha,
+    experiencia: experienciaSeleccionada
+});
     // ACTUALIZAR NUMERO DEL CIRCULO AZUL
     puntoAbierto.marcador.setIcon(
         crearIconoAzul(puntoAbierto.comentarios.length)
@@ -533,6 +574,10 @@ document.getElementById('agregarComentario').onclick = function() {
     document.getElementById('nuevoNick').value = '';
     document.getElementById('nuevoComentario').value = '';
     // MOSTRAR TODOS LOS COMENTARIOS
+    experienciaSeleccionada = '';
+
+document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
+document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
     mostrarComentarios(puntoAbierto);
 };
 </script>
