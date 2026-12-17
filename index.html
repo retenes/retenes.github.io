@@ -158,7 +158,28 @@ textarea {
     font-size: 24px;
     color: #0878ed;
 }
+.comentario-individual {
+    background: #f1f5fa;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
 
+.comentario-individual strong {
+    color: #0878ed;
+    font-size: 18px;
+}
+
+.comentario-individual p {
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.fecha-individual {
+    color: #666;
+    font-size: 12px;
+}
 #fechaComentario {
     color: #666;
     font-size: 15px;
@@ -212,11 +233,25 @@ textarea {
 
         <h2 id="nickComentario"></h2>
 
-        <p id="textoComentario"></p>
+        <div id="listaComentarios"></div>
 
-        <div id="fechaComentario"></div>
+        <hr>
 
-        <button id="cerrarComentario">CERRAR</button>
+        <h3>Agregar comentario</h3>
+
+        <input id="nuevoNick" type="text"
+        maxlength="80" placeholder="Escribe tu nick">
+
+        <textarea id="nuevoComentario"
+        maxlength="2000" placeholder="Escribe tu comentario"></textarea>
+
+        <button id="agregarComentario">
+            PUBLICAR COMENTARIO
+        </button>
+
+        <button id="cerrarComentario">
+            CERRAR
+        </button>
 
     </div>
 </div>
@@ -240,18 +275,63 @@ mapa.fitBounds([
 
 // ICONO AZUL
 
-const iconoAzul = L.divIcon({
-    className: '',
-    html: '<div class="punto-azul"><span class="numero-punto">1</span></div>',
-    iconSize: [28, 28],
-    iconAnchor: [14, 14]
-});
+function crearIconoAzul(cantidad) {
+
+    return L.divIcon({
+        className: '',
+        html: '<div class="punto-azul"><span class="numero-punto">' + cantidad + '</span></div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+    });
+
+}
 
 // VARIABLES
 
 let creandoPunto = false;
 let ubicacionElegida = null;
 let puntoProvisional = null;
+
+    let puntoAbierto = null;
+
+// MOSTRAR TODOS LOS COMENTARIOS
+
+function mostrarComentarios(punto) {
+
+    const lista = document.getElementById('listaComentarios');
+
+    lista.innerHTML = '';
+
+    document.getElementById('nickComentario').textContent =
+        'Comentarios (' + punto.comentarios.length + ')';
+
+    punto.comentarios.forEach(function(c) {
+
+        const caja = document.createElement('div');
+        caja.className = 'comentario-individual';
+
+        const nick = document.createElement('strong');
+        nick.textContent = c.nombre;
+
+        const texto = document.createElement('p');
+        texto.textContent = c.texto;
+
+        const fecha = document.createElement('div');
+        fecha.className = 'fecha-individual';
+        fecha.textContent = c.fecha;
+
+        caja.appendChild(nick);
+        caja.appendChild(texto);
+        caja.appendChild(fecha);
+
+        lista.appendChild(caja);
+
+    });
+
+    puntoAbierto = punto;
+
+    document.getElementById('ventanaComentario').style.display = 'flex';
+}
 
 // ELEMENTOS
 
@@ -289,9 +369,9 @@ mapa.on('click', function(e) {
 
     ubicacionElegida = e.latlng;
 
-    puntoProvisional = L.marker(e.latlng, {
-        icon: iconoAzul
-    }).addTo(mapa);
+   puntoProvisional = L.marker(e.latlng, {
+    icon: crearIconoAzul(1)
+}).addTo(mapa);
 
     creandoPunto = false;
 
