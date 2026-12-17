@@ -104,6 +104,28 @@ textarea {
     border-radius: 50%;
     box-shadow: 0 2px 8px rgba(0,0,0,0.6);
 }
+
+.aviso-punto {
+    min-width: 180px;
+    max-width: 240px;
+    overflow-wrap: anywhere;
+}
+
+.aviso-punto .nick {
+    font-size: 16px;
+    color: #006eff;
+}
+
+.aviso-punto .comentario {
+    margin: 8px 0;
+}
+
+.aviso-punto .fecha {
+    font-size: 12px;
+    color: #666;
+    border-top: 1px solid #ddd;
+    padding-top: 7px;
+}
 </style>
 </head>
 
@@ -125,7 +147,7 @@ textarea {
     <h3>Publicar punto</h3>
 
     <input id="nombre" type="text" maxlength="80"
-    placeholder="Escribe tu nombre">
+    placeholder="Escribe tu nick">
 
     <textarea id="comentario" maxlength="2000"
     placeholder="Escribe tu comentario"></textarea>
@@ -205,8 +227,6 @@ mapa.on('click', function(e) {
 
     ubicacionElegida = e.latlng;
 
-    // CREAR PUNTO AZUL PROVISIONAL
-
     puntoProvisional = L.marker(e.latlng, {
         icon: iconoAzul
     }).addTo(mapa);
@@ -250,27 +270,47 @@ document.getElementById('publicar').onclick = function() {
     const comentario = document.getElementById('comentario').value.trim();
 
     if (!nombre || !comentario) {
-        alert('Escribe tu nombre y comentario.');
+        alert('Escribe tu nick y comentario.');
         return;
     }
 
     if (!puntoProvisional) return;
 
-    // ASOCIAR COMENTARIO AL PUNTO
+    // FECHA Y HORA AUTOMÁTICAS
 
-    const contenido = document.createElement('div');
+    const ahora = new Date();
 
-    const titulo = document.createElement('strong');
-    titulo.textContent = nombre;
+    const fecha = ahora.toLocaleDateString('es-CO');
+    const hora = ahora.toLocaleTimeString('es-CO', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    });
+
+    // CREAR AVISO
+
+    const aviso = document.createElement('div');
+    aviso.className = 'aviso-punto';
+
+    const nick = document.createElement('strong');
+    nick.className = 'nick';
+    nick.textContent = nombre;
 
     const texto = document.createElement('p');
+    texto.className = 'comentario';
     texto.textContent = comentario;
 
-    contenido.appendChild(titulo);
-    contenido.appendChild(texto);
+    const fechaHora = document.createElement('div');
+    fechaHora.className = 'fecha';
+    fechaHora.textContent = 'Publicado: ' + fecha + ' - ' + hora;
 
-    puntoProvisional.bindPopup(contenido);
+    aviso.appendChild(nick);
+    aviso.appendChild(texto);
+    aviso.appendChild(fechaHora);
 
+    // ASOCIAR AVISO AL PUNTO AZUL
+
+    puntoProvisional.bindPopup(aviso);
     puntoProvisional.openPopup();
 
     // LIMPIAR FORMULARIO
@@ -283,7 +323,7 @@ document.getElementById('publicar').onclick = function() {
     puntoProvisional = null;
     ubicacionElegida = null;
 
-    alert('Punto publicado en el borrador.');
+    alert('¡Punto publicado en el borrador!');
 
 };
 
