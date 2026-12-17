@@ -574,6 +574,10 @@ document.getElementById('meFueMal').classList.remove('seleccionado');
 };
 // AGREGAR NUEVO COMENTARIO
 document.getElementById('agregarComentario').onclick = function() {
+    if (!experienciaNuevoComentario) {
+    alert('Selecciona ME FUE BIEN o ME FUE MAL antes de publicar.');
+    return;
+}
     if (!puntoAbierto) return;
     const nombre = document.getElementById('nuevoNick').value.trim();
     const comentario = document.getElementById('nuevoComentario').value.trim();
