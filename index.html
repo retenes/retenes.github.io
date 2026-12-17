@@ -104,28 +104,7 @@ textarea {
     box-shadow: 0 2px 8px rgba(0,0,0,0.6);
 }
 
-.aviso-punto {
-    min-width: 180px;
-    max-width: 240px;
-    overflow-wrap: anywhere;
-}
-
-.aviso-punto .nick {
-    font-size: 16px;
-    color: #006eff;
-}
-
-.aviso-punto .comentario {
-    margin: 8px 0;
-}
-
-.aviso-punto .fecha {
-    font-size: 12px;
-    color: #666;
-    border-top: 1px solid #ddd;
-    padding-top: 7px;
-}
-    /* VENTANA GRANDE DE COMENTARIOS */
+/* VENTANA GRANDE DE COMENTARIOS */
 
 #ventanaComentario {
     display: none;
@@ -195,21 +174,6 @@ textarea {
 <div class="botones">
     <button id="crear">CREAR PUNTO</button>
     <button id="cancelar">CANCELAR</button>
-    <div id="ventanaComentario">
-    <div id="contenidoComentario">
-
-        <h2 id="nickComentario"></h2>
-
-        <p id="textoComentario"></p>
-
-        <div id="fechaComentario"></div>
-
-        <button id="cerrarComentario">
-            CERRAR
-        </button>
-
-    </div>
-</div>
 </div>
 
 <div id="mapa"></div>
@@ -228,6 +192,22 @@ textarea {
     <button id="cancelarFormulario">
         CANCELAR PUBLICACIÓN
     </button>
+</div>
+
+<!-- VENTANA GRANDE -->
+
+<div id="ventanaComentario">
+    <div id="contenidoComentario">
+
+        <h2 id="nickComentario"></h2>
+
+        <p id="textoComentario"></p>
+
+        <div id="fechaComentario"></div>
+
+        <button id="cerrarComentario">CERRAR</button>
+
+    </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -314,10 +294,13 @@ mapa.on('click', function(e) {
     });
 
 });
-    // CERRAR VENTANA DE COMENTARIOS
+
+// CERRAR VENTANA GRANDE
 
 document.getElementById('cerrarComentario').onclick = function() {
+
     document.getElementById('ventanaComentario').style.display = 'none';
+
 };
 
 // CANCELAR FORMULARIO
@@ -357,43 +340,36 @@ document.getElementById('publicar').onclick = function() {
     const ahora = new Date();
 
     const fecha = ahora.toLocaleDateString('es-CO');
+
     const hora = ahora.toLocaleTimeString('es-CO', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: true
     });
 
-    // CREAR AVISO
+    // GUARDAR LOS DATOS DEL PUNTO
 
-    const aviso = document.createElement('div');
-    aviso.className = 'aviso-punto';
+    const nickGuardado = nombre;
+    const comentarioGuardado = comentario;
+    const fechaGuardada = fecha;
+    const horaGuardada = hora;
 
-    const nick = document.createElement('strong');
-    nick.className = 'nick';
-    nick.textContent = nombre;
+    // ABRIR VENTANA GRANDE AL TOCAR EL PUNTO AZUL
 
-    const texto = document.createElement('p');
-    texto.className = 'comentario';
-    texto.textContent = comentario;
+    puntoProvisional.on('click', function() {
 
-    const fechaHora = document.createElement('div');
-    fechaHora.className = 'fecha';
-    fechaHora.textContent = 'Publicado: ' + fecha + ' - ' + hora;
+        document.getElementById('nickComentario').textContent =
+            nickGuardado;
 
-    aviso.appendChild(nick);
-    aviso.appendChild(texto);
-    aviso.appendChild(fechaHora);
+        document.getElementById('textoComentario').textContent =
+            comentarioGuardado;
 
-  // ABRIR VENTANA GRANDE DE COMENTARIOS
+        document.getElementById('fechaComentario').textContent =
+            'Publicado: ' + fechaGuardada + ' - ' + horaGuardada;
 
-document.getElementById('nickComentario').textContent = nombre;
+        document.getElementById('ventanaComentario').style.display = 'flex';
 
-document.getElementById('textoComentario').textContent = comentario;
-
-document.getElementById('fechaComentario').textContent =
-    'Publicado: ' + fecha + ' - ' + hora;
-
-document.getElementById('ventanaComentario').style.display = 'flex';
+    });
 
     // LIMPIAR FORMULARIO
 
@@ -413,4 +389,3 @@ document.getElementById('ventanaComentario').style.display = 'flex';
 
 </body>
 </html>
-```
