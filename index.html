@@ -869,46 +869,7 @@ document.getElementById('agregarComentario').onclick = async function() {
     mostrarComentarios(puntoAbierto);
 };
 // AGREGAR NUEVO COMENTARIO
-document.getElementById('agregarComentario').onclick = function() {
-    if (!experienciaNuevoComentario) {
-    alert('Selecciona ME FUE BIEN o ME FUE MAL antes de publicar.');
-    return;
-}
-    if (!puntoAbierto) return;
-    const nombre = document.getElementById('nuevoNick').value.trim();
-    const comentario = document.getElementById('nuevoComentario').value.trim();
-    if (!nombre || !comentario) {
-        alert('Escribe tu nick y comentario.');
-        return;
-    }
-    const ahora = new Date();
-    const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
-        ahora.toLocaleTimeString('es-CO', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-        });
-    // GUARDAR NUEVO COMENTARIO
-    puntoAbierto.comentarios.push({
-    nombre: nombre,
-    texto: comentario,
-    fecha: fecha,
-    experiencia: experienciaNuevoComentario
-});
-    // ACTUALIZAR NUMERO DEL CIRCULO AZUL
-    puntoAbierto.marcador.setIcon(
-        crearIconoAzul(puntoAbierto.comentarios.length)
-    );
-    // LIMPIAR CAMPOS
-    document.getElementById('nuevoNick').value = '';
-    document.getElementById('nuevoComentario').value = '';
-    // MOSTRAR TODOS LOS COMENTARIOS
-    experienciaSeleccionada = '';
 
-document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
-document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
-    mostrarComentarios(puntoAbierto);
-};
 </script>
 </body>
 </html>
