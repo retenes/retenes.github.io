@@ -830,7 +830,7 @@ document.getElementById('agregarComentario').onclick = async function() {
 const cantidadComentarios = contarComentariosVisitante(puntoAbierto.id);
 
 if (cantidadComentarios >= 2) {
-    alert('Ya has publicado tus 2 comentarios permitidos en este punto.');
+    alert('Ya has publicado tus 2 comentarios permitidos en este punto. Evitemos que alguien interrumpa la lista.');
     return;
 }
 
