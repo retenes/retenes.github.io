@@ -507,9 +507,10 @@ mapa.fitBounds([
     // CARGAR PUNTOS GUARDADOS EN SUPABASE
 async function cargarPuntos() {
 
-    const { data: puntosGuardados, error } = await clienteSupabase
-        .from('puntos')
-        .select('*, comentarios(*)');
+   const { data: puntosGuardados, error } = await clienteSupabase
+    .from('puntos')
+    .select('*, comentarios(*)')
+    .eq('aprobado', true);
 
     if (error) {
         console.error('Error cargando puntos:', error);
