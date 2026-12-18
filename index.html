@@ -597,6 +597,16 @@ document.getElementById('meFueMal').onclick = function() {
 let ubicacionElegida = null;
 let puntoProvisional = null;
     let puntoAbierto = null;
+    
+    // CONTROL DE MÁXIMO 2 COMENTARIOS POR PUNTO
+function contarComentariosVisitante(idPunto) {
+    return Number(localStorage.getItem('comentarios_punto_' + idPunto) || 0);
+}
+
+function guardarComentarioVisitante(idPunto) {
+    const cantidad = contarComentariosVisitante(idPunto);
+    localStorage.setItem('comentarios_punto_' + idPunto, cantidad + 1);
+}
 // MOSTRAR TODOS LOS COMENTARIOS
 function mostrarComentarios(punto) {
     const lista = document.getElementById('listaComentarios');
@@ -770,6 +780,8 @@ document.getElementById('publicar').onclick = async function() {
         return;
     }
 
+    guardarComentarioVisitante(puntoGuardado.id);
+
     // CREAR PUNTO LOCAL
     const punto = {
         id: puntoGuardado.id,
@@ -814,7 +826,15 @@ document.getElementById('agregarComentario').onclick = async function() {
 
     if (!puntoAbierto) return;
 
-    const nombre = document.getElementById('nuevoNick').value.trim();
+// COMPROBAR LÍMITE DE 2 COMENTARIOS
+const cantidadComentarios = contarComentariosVisitante(puntoAbierto.id);
+
+if (cantidadComentarios >= 2) {
+    alert('Ya has publicado tus 2 comentarios permitidos en este punto.');
+    return;
+}
+
+const nombre = document.getElementById('nuevoNick').value.trim();
     const comentario = document.getElementById('nuevoComentario').value.trim();
 
     if (!nombre || !comentario) {
@@ -845,6 +865,7 @@ document.getElementById('agregarComentario').onclick = async function() {
         alert('No se pudo guardar el comentario. Inténtalo de nuevo.');
         return;
     }
+    guardarComentarioVisitante(puntoAbierto.id);
 
     // AGREGAR COMENTARIO AL MAPA
     puntoAbierto.comentarios.push({
