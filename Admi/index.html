@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración del mapa</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f3f5;
+    margin: 0;
+    padding: 20px;
+}
+
+.contenedor {
+    max-width: 850px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #222;
+}
+
+.caja {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px #0002;
+}
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 5px 3px;
+}
+
+.boton-azul {
+    background: #1677d2;
+    color: white;
+}
+
+.boton-rojo {
+    background: #d93025;
+    color: white;
+}
+
+.boton-gris {
+    background: #555;
+    color: white;
+}
+
+.punto {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 10px;
+}
+
+.comentario {
+    background: #f1f3f5;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+
+#panel {
+    display: none;
+}
+
+#mensaje {
+    color: #d93025;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<h1>Administración del mapa</h1>
+
+<div id="login" class="caja">
+
+    <h2>Iniciar sesión</h2>
+
+    <input type="email" id="correo" placeholder="Tu correo">
+
+    <input type="password" id="contrasena" placeholder="Tu contraseña">
+
+    <button class="boton-azul" id="entrar">ENTRAR</button>
+
+    <p id="mensaje"></p>
+
+</div>
+
+<div id="panel">
+
+    <div class="caja">
+        <h2>Panel de administrador</h2>
+
+        <button class="boton-gris" id="cerrarSesion">
+            CERRAR SESIÓN
+        </button>
+    </div>
+
+    <div class="caja">
+        <h2>Puntos publicados</h2>
+        <div id="listaPuntos">Cargando puntos...</div>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+// CONEXIÓN CON SUPABASE
+const SUPABASE_URL = 'https://sumpgvqalttewsgswsiu.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_Veuhb5vMT8DxK36qfYrlsg_4HjeI8Iw';
+
+const clienteSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// INICIAR SESIÓN
+document.getElementById('entrar').onclick = async function() {
+
+    const correo = document.getElementById('correo').value.trim();
+    const contrasena = document.getElementById('contrasena').value;
+
+    const mensaje = document.getElementById('mensaje');
+
+    mensaje.textContent = '';
+
+    const { error } = await clienteSupabase.auth.signInWithPassword({
+        email: correo,
+        password: contrasena
+    });
+
+    if (error) {
+        mensaje.textContent = 'Correo o contraseña incorrectos.';
+        console.error(error);
+        return;
+    }
+
+    mostrarPanel();
+};
+
+
+// MOSTRAR PANEL
+async function mostrarPanel() {
+
+    const { data: { user } } = await clienteSupabase.auth.getUser();
+
+    if (!user) return;
+
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+
+    cargarPuntos();
+}
+
+
+// CERRAR SESIÓN
+document.getElementById('cerrarSesion').onclick = async function() {
+
+    await clienteSupabase.auth.signOut();
+
+    document.getElementById('panel').style.display = 'none';
+    document.getElementById('login').style.display = 'block';
+
+};
+
+
+// CARGAR PUNTOS
+async function cargarPuntos() {
+
+    const lista = document.getElementById('listaPuntos');
+
+    lista.textContent = 'Cargando puntos...';
+
+    const { data: puntos, error } = await clienteSupabase
+        .from('puntos')
+        .select('*')
+        .order('id', { ascending: false });
+
+    if (error) {
+        console.error(error);
+        lista.textContent = 'No se pudieron cargar los puntos.';
+        return;
+    }
+
+    lista.innerHTML = '';
+
+    if (!puntos || puntos.length === 0) {
+        lista.textContent = 'No hay puntos publicados.';
+        return;
+    }
+
+    for (const punto of puntos) {
+
+        const caja = document.createElement('div');
+        caja.className = 'punto';
+
+        const titulo = document.createElement('h3');
+        titulo.textContent = 'Punto #' + punto.id;
+
+        const nombre = document.createElement('p');
+        nombre.textContent = 'Publicado por: ' + (punto.nombre || '');
+
+        const comentario = document.createElement('p');
+        comentario.textContent = 'Comentario inicial: ' + (punto.comentario || '');
+
+        const ubicacion = document.createElement('p');
+        ubicacion.textContent = 'Ubicación: ' + punto.lat + ', ' + punto.lng;
+
+        const botonComentarios = document.createElement('button');
+        botonComentarios.className = 'boton-azul';
+        botonComentarios.textContent = 'VER COMENTARIOS';
+
+        const zonaComentarios = document.createElement('div');
+
+        botonComentarios.onclick = async function() {
+
+            if (zonaComentarios.dataset.cargados === 'si') {
+                zonaComentarios.style.display =
+                    zonaComentarios.style.display === 'none' ? 'block' : 'none';
+                return;
+            }
+
+            zonaComentarios.textContent = 'Cargando comentarios...';
+
+            const { data: comentarios, error } = await clienteSupabase
+                .from('comentarios')
+                .select('*')
+                .eq('punto_id', punto.id)
+                .order('id', { ascending: true });
+
+            if (error) {
+                console.error(error);
+                zonaComentarios.textContent = 'Error cargando comentarios.';
+                return;
+            }
+
+            zonaComentarios.innerHTML = '';
+
+            if (!comentarios || comentarios.length === 0) {
+                zonaComentarios.textContent = 'Este punto no tiene comentarios.';
+            }
+
+            comentarios.forEach(function(c) {
+
+                const cajaComentario = document.createElement('div');
+                cajaComentario.className = 'comentario';
+
+                const autor = document.createElement('p');
+                autor.textContent = 'Nick: ' + c.nombre;
+
+                const texto = document.createElement('p');
+                texto.textContent = 'Comentario: ' + c.comentario;
+
+                const experiencia = document.createElement('p');
+                experiencia.textContent = 'Experiencia: ' + (c.experiencia || '');
+
+                const fecha = document.createElement('p');
+                fecha.textContent = c.created_at
+                    ? new Date(c.created_at).toLocaleString('es-CO')
+                    : '';
+
+                const eliminar = document.createElement('button');
+                eliminar.className = 'boton-rojo';
+                eliminar.textContent = 'ELIMINAR COMENTARIO';
+
+                eliminar.onclick = async function() {
+
+                    if (!confirm('¿Seguro que quieres eliminar este comentario?')) return;
+
+                    const { error } = await clienteSupabase
+                        .from('comentarios')
+                        .delete()
+                        .eq('id', c.id);
+
+                    if (error) {
+                        console.error(error);
+                        alert('No se pudo eliminar el comentario.');
+                        return;
+                    }
+
+                    alert('Comentario eliminado.');
+
+                    zonaComentarios.dataset.cargados = '';
+                    zonaComentarios.innerHTML = '';
+                    botonComentarios.click();
+
+                };
+
+                cajaComentario.append(
+                    autor,
+                    texto,
+                    experiencia,
+                    fecha,
+                    eliminar
+                );
+
+                zonaComentarios.appendChild(cajaComentario);
+
+            });
+
+            zonaComentarios.dataset.cargados = 'si';
+
+        };
+
+
+        // ELIMINAR PUNTO COMPLETO
+        const botonEliminar = document.createElement('button');
+        botonEliminar.className = 'boton-rojo';
+        botonEliminar.textContent = 'ELIMINAR PUNTO COMPLETO';
+
+        botonEliminar.onclick = async function() {
+
+            if (!confirm('¿Seguro que quieres eliminar este punto y TODOS sus comentarios?')) return;
+
+            // PRIMERO ELIMINAR SUS COMENTARIOS
+            const { error: errorComentarios } = await clienteSupabase
+                .from('comentarios')
+                .delete()
+                .eq('punto_id', punto.id);
+
+            if (errorComentarios) {
+                console.error(errorComentarios);
+                alert('No se pudieron eliminar los comentarios.');
+                return;
+            }
+
+            // DESPUÉS ELIMINAR EL PUNTO
+            const { error: errorPunto } = await clienteSupabase
+                .from('puntos')
+                .delete()
+                .eq('id', punto.id);
+
+            if (errorPunto) {
+                console.error(errorPunto);
+                alert('No se pudo eliminar el punto.');
+                return;
+            }
+
+            alert('Punto y comentarios eliminados correctamente.');
+
+            cargarPuntos();
+
+        };
+
+
+        caja.append(
+            titulo,
+            nombre,
+            comentario,
+            ubicacion,
+            botonComentarios,
+            zonaComentarios,
+            botonEliminar
+        );
+
+        lista.appendChild(caja);
+
+    }
+
+}
+
+
+// COMPROBAR SI YA HAY UNA SESIÓN ABIERTA
+clienteSupabase.auth.getSession().then(function(resultado) {
+
+    if (resultado.data.session) {
+        mostrarPanel();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
