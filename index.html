@@ -476,6 +476,12 @@ value="Visitante">
     </div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://sumpgvqalttewsgswsiu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Veuhb5vMT8DxK36qfYrlsg_4HjeI8Iw';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
 <script>
 // CREAR MAPA
 const mapa = L.map('mapa', {
@@ -492,6 +498,54 @@ mapa.fitBounds([
     [-4.5, -82],
     [13.5, -66]
 ]);
+    // CARGAR PUNTOS GUARDADOS EN SUPABASE
+async function cargarPuntos() {
+
+    const { data: puntosGuardados, error } = await supabase
+        .from('puntos')
+        .select('*, comentarios(*)');
+
+    if (error) {
+        console.error('Error cargando puntos:', error);
+        alert('No se pudieron cargar los puntos del mapa.');
+        return;
+    }
+
+    puntosGuardados.forEach(function(p) {
+
+        const comentarios = (p.comentarios || []).map(function(c) {
+            return {
+                nombre: c.nombre,
+                texto: c.comentario,
+                fecha: new Date(c.created_at).toLocaleDateString('es-CO') +
+                    ' - ' +
+                    new Date(c.created_at).toLocaleTimeString('es-CO', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true
+                    }),
+                experiencia: c.experiencia
+            };
+        });
+
+        const marcador = L.marker([p.lat, p.lng], {
+            icon: crearIconoAzul(comentarios.length)
+        }).addTo(mapa);
+
+        const punto = {
+            id: p.id,
+            marcador: marcador,
+            comentarios: comentarios
+        };
+
+        marcador.on('click', function() {
+            mostrarComentarios(punto);
+        });
+    });
+}
+
+// EJECUTAR CARGA AUTOMÁTICA
+cargarPuntos();
 // ICONO AZUL
 function crearIconoAzul(cantidad) {
     return L.divIcon({
@@ -649,19 +703,24 @@ document.getElementById('cancelarFormulario').onclick = function() {
 document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
 document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
 // PUBLICAR PUNTO
-document.getElementById('publicar').onclick = function() {
+// PUBLICAR NUEVO PUNTO EN SUPABASE
+document.getElementById('publicar').onclick = async function() {
+
     const nombre = document.getElementById('nombre').value.trim();
     const comentario = document.getElementById('comentario').value.trim();
-   if (!nombre || !comentario) {
-    alert('Escribe tu nick y comentario.');
-    return;
-}
 
-if (!experienciaSeleccionada) {
-    alert('Selecciona ME FUE BIEN o ME FUE MAL antes de publicar.');
-    return;
-}
-    if (!puntoProvisional) return;
+    if (!nombre || !comentario) {
+        alert('Escribe tu nick y comentario.');
+        return;
+    }
+
+    if (!experienciaSeleccionada) {
+        alert('Selecciona ME FUE BIEN o ME FUE MAL antes de publicar.');
+        return;
+    }
+
+    if (!puntoProvisional || !ubicacionElegida) return;
+
     const ahora = new Date();
     const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
         ahora.toLocaleTimeString('es-CO', {
@@ -669,33 +728,139 @@ if (!experienciaSeleccionada) {
             minute: '2-digit',
             hour12: true
         });
-    // CREAR EL PUNTO CON SU PRIMER COMENTARIO
+
+    // GUARDAR PUNTO EN SUPABASE
+    const { data: puntoGuardado, error: errorPunto } = await supabase
+        .from('puntos')
+        .insert({
+            nombre: nombre,
+            comentario: comentario,
+            lat: ubicacionElegida.lat,
+            lng: ubicacionElegida.lng
+        })
+        .select('id')
+        .single();
+
+    if (errorPunto) {
+        console.error(errorPunto);
+        alert('No se pudo guardar el punto. Inténtalo de nuevo.');
+        return;
+    }
+
+    // GUARDAR PRIMER COMENTARIO
+    const { error: errorComentario } = await supabase
+        .from('comentarios')
+        .insert({
+            punto_id: puntoGuardado.id,
+            nombre: nombre,
+            comentario: comentario,
+            experiencia: experienciaSeleccionada
+        });
+
+    if (errorComentario) {
+        console.error(errorComentario);
+        alert('El punto se guardó, pero hubo un problema guardando el comentario.');
+        return;
+    }
+
+    // CREAR PUNTO LOCAL
     const punto = {
+        id: puntoGuardado.id,
         marcador: puntoProvisional,
         comentarios: [{
-    nombre: nombre,
-    texto: comentario,
-    fecha: fecha,
-    experiencia: experienciaSeleccionada
-}]
+            nombre: nombre,
+            texto: comentario,
+            fecha: fecha,
+            experiencia: experienciaSeleccionada
+        }]
     };
-    // ACTUALIZAR EL NUMERO DEL CIRCULO
+
     puntoProvisional.setIcon(crearIconoAzul(1));
-    // ABRIR VENTANA AL TOCAR EL PUNTO
+
     puntoProvisional.on('click', function() {
         mostrarComentarios(punto);
     });
+
     // LIMPIAR FORMULARIO
     formulario.style.display = 'none';
     document.getElementById('nombre').value = '';
     document.getElementById('comentario').value = '';
+
     puntoProvisional = null;
     ubicacionElegida = null;
     experienciaSeleccionada = '';
 
-document.getElementById('meFueBien').classList.remove('seleccionado');
-document.getElementById('meFueMal').classList.remove('seleccionado');
-    alert('¡Punto publicado!');
+    document.getElementById('meFueBien').classList.remove('seleccionado');
+    document.getElementById('meFueMal').classList.remove('seleccionado');
+
+    alert('¡Punto guardado correctamente!');
+};
+
+
+// AGREGAR NUEVO COMENTARIO EN SUPABASE
+document.getElementById('agregarComentario').onclick = async function() {
+
+    if (!experienciaNuevoComentario) {
+        alert('Selecciona ME FUE BIEN o ME FUE MAL antes de publicar.');
+        return;
+    }
+
+    if (!puntoAbierto) return;
+
+    const nombre = document.getElementById('nuevoNick').value.trim();
+    const comentario = document.getElementById('nuevoComentario').value.trim();
+
+    if (!nombre || !comentario) {
+        alert('Escribe tu nick y comentario.');
+        return;
+    }
+
+    const ahora = new Date();
+    const fecha = ahora.toLocaleDateString('es-CO') + ' - ' +
+        ahora.toLocaleTimeString('es-CO', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
+
+    // GUARDAR COMENTARIO EN SUPABASE
+    const { error } = await supabase
+        .from('comentarios')
+        .insert({
+            punto_id: puntoAbierto.id,
+            nombre: nombre,
+            comentario: comentario,
+            experiencia: experienciaNuevoComentario
+        });
+
+    if (error) {
+        console.error(error);
+        alert('No se pudo guardar el comentario. Inténtalo de nuevo.');
+        return;
+    }
+
+    // AGREGAR COMENTARIO AL MAPA
+    puntoAbierto.comentarios.push({
+        nombre: nombre,
+        texto: comentario,
+        fecha: fecha,
+        experiencia: experienciaNuevoComentario
+    });
+
+    puntoAbierto.marcador.setIcon(
+        crearIconoAzul(puntoAbierto.comentarios.length)
+    );
+
+    // LIMPIAR CAMPOS
+    document.getElementById('nuevoNick').value = '';
+    document.getElementById('nuevoComentario').value = '';
+
+    experienciaNuevoComentario = '';
+
+    document.getElementById('nuevoMeFueBien').classList.remove('seleccionado');
+    document.getElementById('nuevoMeFueMal').classList.remove('seleccionado');
+
+    mostrarComentarios(puntoAbierto);
 };
 // AGREGAR NUEVO COMENTARIO
 document.getElementById('agregarComentario').onclick = function() {
