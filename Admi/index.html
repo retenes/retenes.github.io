@@ -193,16 +193,6 @@ async function mostrarPanel() {
     cargarPuntos();
 }
 
-    const { data: { user } } = await clienteSupabase.auth.getUser();
-
-    if (!user) return;
-
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('panel').style.display = 'block';
-
-    cargarPuntos();
-}
-
 
 // CERRAR SESIÓN
 document.getElementById('cerrarSesion').onclick = async function() {
