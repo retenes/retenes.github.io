@@ -478,9 +478,15 @@ value="Visitante">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://sumpgvqalttewsgswsiu.supabase.co';
+
+    const SUPABASE_URL = 'https://sumpgvqalttewsgswsiu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Veuhb5vMT8DxK36qfYrlsg_4HjeI8Iw';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const clienteSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+    
 </script>
 <script>
 // CREAR MAPA
@@ -501,7 +507,7 @@ mapa.fitBounds([
     // CARGAR PUNTOS GUARDADOS EN SUPABASE
 async function cargarPuntos() {
 
-    const { data: puntosGuardados, error } = await supabase
+    const { data: puntosGuardados, error } = await clienteSupabase
         .from('puntos')
         .select('*, comentarios(*)');
 
@@ -730,7 +736,7 @@ document.getElementById('publicar').onclick = async function() {
         });
 
     // GUARDAR PUNTO EN SUPABASE
-    const { data: puntoGuardado, error: errorPunto } = await supabase
+    const { data: puntoGuardado, error: errorPunto } = await clienteSupabase
         .from('puntos')
         .insert({
             nombre: nombre,
@@ -748,7 +754,7 @@ document.getElementById('publicar').onclick = async function() {
     }
 
     // GUARDAR PRIMER COMENTARIO
-    const { error: errorComentario } = await supabase
+    const { error: errorComentario } = await clienteSupabase
         .from('comentarios')
         .insert({
             punto_id: puntoGuardado.id,
@@ -824,7 +830,7 @@ document.getElementById('agregarComentario').onclick = async function() {
         });
 
     // GUARDAR COMENTARIO EN SUPABASE
-    const { error } = await supabase
+    const { error } = await clienteSupabase
         .from('comentarios')
         .insert({
             punto_id: puntoAbierto.id,
