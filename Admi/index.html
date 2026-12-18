@@ -211,6 +211,11 @@ input {
 
 <header>
     <h2>ADMINISTRACIÓN DEL MAPA</h2>
+
+    <button id="modoAprobacion" style="background:#777;color:white;">
+        APROBACIÓN: DESACTIVADA
+    </button>
+
     <button id="cerrarSesion">CERRAR SESIÓN</button>
 </header>
 
@@ -248,9 +253,13 @@ input {
 
     <div id="contenidoComentario">
 
-        <h2 id="tituloComentarios">Comentarios</h2>
+       <h2 id="tituloComentarios">Comentarios</h2>
 
-        <div id="listaComentarios"></div>
+<button id="aprobarPunto" style="display:none;background:#159447;color:white;width:100%;margin-bottom:12px;">
+    APROBAR ESTE PUNTO
+</button>
+
+<div id="listaComentarios"></div>
 
         <button id="eliminarPunto">
             ELIMINAR PUNTO COMPLETO
@@ -289,6 +298,65 @@ const ADMIN_UID = 'c5d4e510-35f5-4c00-b129-6dddc27c78bd';
 let mapa = null;
 let puntoAbierto = null;
 let marcadores = [];
+
+    // CONTROL DE APROBACIÓN
+
+let aprobacionActiva = false;
+
+async function cargarModoAprobacion() {
+
+    const { data, error } = await clienteSupabase
+        .from('configuracion')
+        .select('aprobar_puntos')
+        .eq('id', 1)
+        .single();
+
+    if (error) {
+        console.error(error);
+        alert('No se pudo cargar el modo de aprobación.');
+        return;
+    }
+
+    aprobacionActiva = data.aprobar_puntos;
+    actualizarBotonAprobacion();
+}
+
+function actualizarBotonAprobacion() {
+
+    const boton = document.getElementById('modoAprobacion');
+
+    if (aprobacionActiva) {
+        boton.textContent = 'APROBACIÓN: ACTIVADA';
+        boton.style.background = '#159447';
+    } else {
+        boton.textContent = 'APROBACIÓN: DESACTIVADA';
+        boton.style.background = '#777';
+    }
+}
+
+document.getElementById('modoAprobacion').onclick = async function() {
+
+    const nuevoEstado = !aprobacionActiva;
+
+    this.disabled = true;
+
+    const { error } = await clienteSupabase
+        .from('configuracion')
+        .update({ aprobar_puntos: nuevoEstado })
+        .eq('id', 1);
+
+    this.disabled = false;
+
+    if (error) {
+        console.error(error);
+        alert('No se pudo cambiar el modo de aprobación.');
+        return;
+    }
+
+    aprobacionActiva = nuevoEstado;
+    actualizarBotonAprobacion();
+
+};
 
 
 // INICIAR SESIÓN
@@ -345,10 +413,12 @@ async function mostrarPanel() {
         return;
     }
 
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('panel').style.display = 'block';
+document.getElementById('login').style.display = 'none';
+document.getElementById('panel').style.display = 'block';
 
-    iniciarMapa();
+await cargarModoAprobacion();
+
+iniciarMapa();
 
     setTimeout(function() {
         mapa.invalidateSize();
@@ -453,11 +523,12 @@ async function cargarPuntos() {
 
         marcadores.push(marcador);
 
-        const punto = {
-            id: p.id,
-            marcador: marcador,
-            comentarios: comentarios
-        };
+       const punto = {
+    id: p.id,
+    marcador: marcador,
+    comentarios: comentarios,
+    aprobado: p.aprobado
+};
 
         marcador.on('click', function() {
             mostrarComentarios(punto);
@@ -482,6 +553,45 @@ function mostrarComentarios(punto) {
 
     document.getElementById('tituloComentarios').textContent =
         'Comentarios (' + punto.comentarios.length + ')';
+    // MOSTRAR BOTÓN DE APROBACIÓN
+
+const botonAprobar = document.getElementById('aprobarPunto');
+
+if (punto.aprobado) {
+    botonAprobar.style.display = 'none';
+} else {
+    botonAprobar.style.display = 'block';
+}
+
+botonAprobar.onclick = async function() {
+
+    if (!confirm('¿Quieres aprobar este punto y publicarlo en el mapa?')) {
+        return;
+    }
+
+    botonAprobar.disabled = true;
+    botonAprobar.textContent = 'APROBANDO...';
+
+    const { error } = await clienteSupabase
+        .from('puntos')
+        .update({ aprobado: true })
+        .eq('id', punto.id);
+
+    if (error) {
+        console.error(error);
+        alert('No se pudo aprobar el punto.');
+        botonAprobar.disabled = false;
+        botonAprobar.textContent = 'APROBAR ESTE PUNTO';
+        return;
+    }
+
+    punto.aprobado = true;
+
+    botonAprobar.style.display = 'none';
+
+    alert('¡Punto aprobado correctamente!');
+
+};
 
     punto.comentarios.forEach(function(c) {
 
