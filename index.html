@@ -367,15 +367,26 @@ textarea {
     margin: 12px 0;
     background: #ffffff;
 }
+    .imagen-superior {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
 </style>
 </head>
 <body>
     
-<picture>
-    <source media="(max-width: 600px)" srcset="https://i.imgur.com/i0CsRaE.jpeg">
+<picture>     <!-- IMAGEN PARA CELULAR -->     <source         media="(max-width: 600px)"         srcset="https://i.imgur.com/i0CsRaE.jpeg">
 
-    <img src="https://i.imgur.com/naueRhH.png" class="imagen-superior">
+<!-- IMAGEN PARA PC -->
+<img
+    src="https://i.imgur.com/naueRhH.png"
+    class="imagen-superior"
+    alt="Imagen superior del mapa">
+
 </picture>
+    
 <div class="botones">
     <button id="crear">CREAR PUNTO</button>
     <button id="cancelar">CANCELAR</button>
